@@ -1,0 +1,11 @@
+{
+  "name": "dbms-lab-builder",
+  "version": "0.1.0",
+  "description": "Cursor Skill для генерации готовых к запуску лабораторных проектов по СУБД из схемы и выбранных модулей.",
+  "skills": [
+    {
+      "name": "dbms-lab-builder",
+      "path": "skills/dbms-lab-builder/SKILL.md"
+    }
+  ]
+}

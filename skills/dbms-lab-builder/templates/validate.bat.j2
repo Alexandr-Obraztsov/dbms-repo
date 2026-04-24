@@ -1,0 +1,12 @@
+@echo off
+setlocal
+
+set CONTAINER=%1
+if "%CONTAINER%"=="" set CONTAINER=sql1
+if "%MSSQL_SA_PASSWORD%"=="" set MSSQL_SA_PASSWORD={{ sa_password }}
+
+echo Проверяю базу данных {{ database }}...
+docker exec -i %CONTAINER% /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "%MSSQL_SA_PASSWORD%" -C -b -Q "SELECT name, state_desc FROM sys.databases WHERE name = N'{{ database }}'; DBCC CHECKDB(N'{{ database }}') WITH NO_INFOMSGS;"
+if errorlevel 1 exit /b %errorlevel%
+
+echo Проверка завершена.

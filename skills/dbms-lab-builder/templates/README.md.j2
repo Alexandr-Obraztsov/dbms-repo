@@ -1,0 +1,51 @@
+# {{ project_name }}
+
+Сгенерировано {{ generated_at }} через DBMS Lab Builder.
+
+## База Данных
+
+- СУБД: `{{ dbms }}`
+- База данных: `{{ database }}`
+- Схема: {{ schema_description }}
+
+```mermaid
+{{ er_diagram }}
+```
+
+## Граф Модулей
+
+```mermaid
+{{ module_graph }}
+```
+
+## Быстрый Старт
+
+1. Проверьте `.env.example` и `docker-compose.yml`.
+2. Запустите контейнеры SQL Server:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Примените схему и скрипты модулей:
+
+   ```bash
+   ./scripts/setup.sh
+   ```
+
+4. Запустите проверку:
+
+   ```bash
+   ./scripts/validate.sh
+   ```
+
+На Windows используйте `scripts\\run-docker.bat`, `scripts\\setup.bat` и `scripts\\validate.bat`.
+
+## Файлы
+
+- `dbms.project.yaml` — источник истины для генерации.
+- `schema/schema.sql` создает базу данных и таблицы.
+- `schema/seed.sql` добавляет тестовые строки, если они настроены.
+- `schema/modules.sql` применяет SQL выбранных лабораторных модулей.
+- `docs/module-summary.md` объясняет выбранные модули.
+- `PROOF.md` фиксирует доказательства Docker и проверки.

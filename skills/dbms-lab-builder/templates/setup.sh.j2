@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONTAINER="${1:-sql1}"
+SA_PASSWORD="${MSSQL_SA_PASSWORD:-{{ sa_password }}}"
+
+echo "Применяю схему в контейнере ${CONTAINER}..."
+docker exec -i "${CONTAINER}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "${SA_PASSWORD}" -C -b < schema/schema.sql
+
+echo "Добавляю seed-данные..."
+docker exec -i "${CONTAINER}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "${SA_PASSWORD}" -C -b < schema/seed.sql
+
+echo "Применяю SQL выбранных модулей..."
+docker exec -i "${CONTAINER}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "${SA_PASSWORD}" -C -b < schema/modules.sql
+
+echo "Настройка завершена."

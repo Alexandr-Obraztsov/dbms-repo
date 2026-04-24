@@ -1,0 +1,20 @@
+@echo off
+setlocal
+
+set CONTAINER=%1
+if "%CONTAINER%"=="" set CONTAINER=sql1
+if "%MSSQL_SA_PASSWORD%"=="" set MSSQL_SA_PASSWORD={{ sa_password }}
+
+echo Применяю схему в контейнере %CONTAINER%...
+docker exec -i %CONTAINER% /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "%MSSQL_SA_PASSWORD%" -C -b < schema\schema.sql
+if errorlevel 1 exit /b %errorlevel%
+
+echo Добавляю seed-данные...
+docker exec -i %CONTAINER% /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "%MSSQL_SA_PASSWORD%" -C -b < schema\seed.sql
+if errorlevel 1 exit /b %errorlevel%
+
+echo Применяю SQL выбранных модулей...
+docker exec -i %CONTAINER% /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "%MSSQL_SA_PASSWORD%" -C -b < schema\modules.sql
+if errorlevel 1 exit /b %errorlevel%
+
+echo Настройка завершена.

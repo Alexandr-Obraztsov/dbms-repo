@@ -1,0 +1,77 @@
+project:
+  name: shop-dbms-lab
+  dbms: sqlserver
+  database: ShopLabDB
+  output_dir: generated-dbms-project
+
+docker:
+  sa_password: YourStrongPassw0rd!
+  sql_version: "2022-latest"
+  containers:
+    - name: sql1
+      port: 14331
+    - name: sql2
+      port: 14332
+
+schema:
+  description: Схема интернет-магазина с покупателями, товарами, заказами и позициями заказов.
+  tables:
+    - name: customers
+      columns:
+        - { name: customer_id, type: INT, primary_key: true, identity: true }
+        - { name: email, type: NVARCHAR(255), nullable: false, unique: true }
+        - { name: full_name, type: NVARCHAR(200), nullable: false }
+      seed_rows:
+        - { email: "alice@example.com", full_name: "Alice Smith" }
+        - { email: "bob@example.com", full_name: "Bob Johnson" }
+
+    - name: products
+      columns:
+        - { name: product_id, type: INT, primary_key: true, identity: true }
+        - { name: sku, type: NVARCHAR(64), nullable: false, unique: true }
+        - { name: title, type: NVARCHAR(200), nullable: false }
+        - { name: price, type: DECIMAL(10,2), nullable: false }
+      seed_rows:
+        - { sku: "BOOK-001", title: "Системы баз данных", price: 49.90 }
+        - { sku: "MUG-001", title: "Кружка SQL", price: 14.50 }
+
+    - name: orders
+      columns:
+        - { name: order_id, type: INT, primary_key: true, identity: true }
+        - { name: customer_id, type: INT, nullable: false, references: { table: customers, column: customer_id } }
+        - { name: created_at, type: DATETIME2, nullable: false }
+
+    - name: order_items
+      columns:
+        - { name: order_item_id, type: INT, primary_key: true, identity: true }
+        - { name: order_id, type: INT, nullable: false, references: { table: orders, column: order_id } }
+        - { name: product_id, type: INT, nullable: false, references: { table: products, column: product_id } }
+        - { name: quantity, type: INT, nullable: false }
+
+modules:
+  - id: tde
+    enabled: true
+    params:
+      certificate_name: TDE_Cert
+      algorithm: AES_256
+
+  - id: sql_audit
+    enabled: true
+    params:
+      audit_name: LabAudit
+
+  - id: backup_chain
+    enabled: true
+    params: {}
+
+  - id: sql_agent_jobs
+    enabled: true
+    params: {}
+
+  - id: checkdb_job
+    enabled: true
+    params: {}
+
+  - id: index_maintenance
+    enabled: true
+    params: {}
